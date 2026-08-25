@@ -766,11 +766,6 @@ pub fn get_effective_fee_tier(env: &Env, token: &Address) -> u32 {
 
 // --- Accumulated fees per token (sweep_fees #222) ---
 
-fn fees_collected_key(env: &Env, token: &Address) -> (Symbol, Address) {
-    (Symbol::new(env, "fc"), token.clone())
-}
-
-/// Returns the total accumulated (unsewpt) fees for the given token.
 // --- Holdback escrow helpers ---
 
 fn holdback_key(env: &Env, stream_id: u64) -> (Symbol, u64) {
@@ -797,6 +792,8 @@ pub fn remove_holdback(env: &Env, stream_id: u64) {
     env.storage()
         .persistent()
         .remove(&holdback_key(env, stream_id));
+}
+
 // ---------------------------------------------------------------------------
 // Step-vesting tranche helpers
 // ---------------------------------------------------------------------------
@@ -992,6 +989,8 @@ pub fn drain_fees_collected(env: &Env, token: &Address) -> i128 {
             .remove(&fees_collected_key(env, token));
     }
     amount
+}
+
 /// Sets accumulated fees for a token.
 pub fn set_fees_collected(env: &Env, token: &Address, amount: i128) {
     env.storage()
@@ -1218,30 +1217,6 @@ pub fn set_max_streams_per_token(env: &Env, max: u32) {
         .set(&Symbol::new(env, MAX_STREAMS_PER_TOKEN_KEY), &max);
 }
 
-/// Returns the current active stream count for the given token.
-pub fn get_token_stream_count(env: &Env, token: &Address) -> u32 {
-    env.storage()
-        .persistent()
-        .get(&token_stream_count_key(env, token))
-        .unwrap_or(0u32)
-}
-
-/// Increments the active stream count for the given token.
-pub fn increment_token_stream_count(env: &Env, token: &Address) {
-    let key = token_stream_count_key(env, token);
-    let current = get_token_stream_count(env, token);
-    env.storage().persistent().set(&key, &(current + 1));
-}
-
-/// Decrements the active stream count for the given token (saturates at 0).
-pub fn decrement_token_stream_count(env: &Env, token: &Address) {
-    let key = token_stream_count_key(env, token);
-    let current = get_token_stream_count(env, token);
-    if current > 0 {
-        env.storage().persistent().set(&key, &(current - 1));
-    }
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // Feature (h): Address blocklist
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1385,11 +1360,6 @@ pub fn cleanup_dual_stream_storage(env: &Env, stream_id: u64) {
 // ═══════════════════════════════════════════════════════════════════════════
 // Per-token active stream count
 // ═══════════════════════════════════════════════════════════════════════════
-
-/// Storage key for the active stream count of a specific token: ("tsc", token).
-fn token_stream_count_key(env: &Env, token: &Address) -> (Symbol, Address) {
-    (Symbol::new(env, "tsc"), token.clone())
-}
 
 /// Returns the number of currently active streams for the given token address.
 /// Returns 0 for unknown tokens rather than erroring.

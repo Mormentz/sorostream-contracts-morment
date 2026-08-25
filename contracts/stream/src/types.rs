@@ -241,6 +241,25 @@ pub struct Stream {
     ///
     /// `None` means withdrawals are allowed at any time (default).
     pub withdraw_window: Option<(u32, u32)>,
+
+    /// Whether the `StreamExpiryWarning` event has already been emitted for this
+    /// stream in the current expiry window.
+    pub expiry_warning_emitted: bool,
+
+    /// Optional ID of the stream that claimed tokens should be forwarded into.
+    pub redirect_to_stream_id: Option<u64>,
+
+    /// Whether this stream is a dual-token stream.
+    pub is_dual_stream: bool,
+
+    /// Cumulative duration (in seconds) the stream has been paused.
+    pub paused_duration_seconds: i128,
+
+    /// Optional minimum number of ledgers between withdrawals.
+    pub min_claim_interval_ledgers: Option<u32>,
+
+    /// Ledger sequence of the last successful claim.
+    pub last_claim_ledger: u32,
 }
 
 /// Health status of a stream's on-chain storage entry, based on its TTL.
@@ -278,28 +297,6 @@ pub struct StreamHealth {
     pub ttl_remaining_ledgers: u32,
     /// Derived health classification based on `ttl_remaining_ledgers`.
     pub status: HealthStatus,
-    // ── Feature (a): StreamExpiryWarning ─────────────────────────────────────
-
-    /// Whether the `StreamExpiryWarning` event has already been emitted for this
-    /// stream in the current expiry window.  Prevents duplicate warnings when
-    /// multiple interactions occur before `end_time`.
-    pub expiry_warning_emitted: bool,
-
-    // ── Feature (c): Stream redirect ─────────────────────────────────────────
-
-    /// Optional ID of the stream that claimed tokens should be forwarded into.
-    /// When set, a `withdraw` call on this stream will top-up the target stream
-    /// instead of transferring tokens directly to the recipient.
-    /// The target stream's recipient must equal this stream's recipient.
-    pub redirect_to_stream_id: Option<u64>,
-
-    // ── Feature (d): Dual-token streams ──────────────────────────────────────
-
-    /// Whether this stream is a dual-token stream.
-    /// When `true`, a second token (`token2`) and second deposit (`deposit2`) are
-    /// stored separately in persistent storage.  The `token` and `deposit` fields
-    /// represent the primary (first) token allocation as usual.
-    pub is_dual_stream: bool,
 }
 
 /// Aggregate contract statistics.
