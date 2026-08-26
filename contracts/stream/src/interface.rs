@@ -360,13 +360,6 @@ pub trait SoroStreamInterface {
     /// - `ZeroAmount` if either amount <= 0.
     /// - `ZeroFlowRate` if either `amount / duration_seconds` rounds to 0.
     /// - Standard errors from `create_stream` also apply.
-    fn create_dual_stream(
-        env: Env,
-        sender: Address,
-        stream_id: u64,
-        reference_price: i128,
-        max_slippage_bps: u32,
-    ) -> Result<(), StreamError>;
 
     /// Returns a health snapshot for the given stream's on-chain storage entry.
     ///
@@ -391,17 +384,6 @@ pub trait SoroStreamInterface {
     /// # Errors
     /// Returns `StreamError::StreamNotFound` if no stream with this ID exists.
     fn get_stream_health(env: Env, stream_id: u64) -> Result<StreamHealth, StreamError>;
-        recipient: Address,
-        token1: Address,
-        amount1: i128,
-        token2: Address,
-        amount2: i128,
-        duration_seconds: u64,
-        cliff_seconds: u64,
-        nonce: u64,
-        lock_until: u64,
-        allow_recipient_termination: bool,
-    ) -> Result<u64, StreamError>;
 
     /// Creates a split stream: a single deposit distributed across multiple recipients.
     ///

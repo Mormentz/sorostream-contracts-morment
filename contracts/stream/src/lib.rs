@@ -53,21 +53,21 @@ use storage::{
     get_split_streams_by_recipient, get_split_streams_by_sender,
     get_stream_creation_cooldown, get_token_stream_count, get_treasury,
     get_withdrawal_cooldown, get_xlm_token, increment_active_stream_count,
-    increment_batch_nonce, increment_dual_stream_withdrawn2,
+    increment_batch_nonce, increment_dual_stream_withdrawn2, increment_fees_collected,
     increment_sender_active_stream_count, increment_sender_lifetime_count, increment_token_stream_count,
-    index_by_recipient, index_by_sender, index_global_stream,
+    index_by_recipient, index_by_sender, index_global_stream, index_global_split_stream,
     is_blocked, is_fee_exempt, is_paused_or_auto_unpause, is_rate_limit_exempt,
     is_reentrancy_locked, is_sender_promoted, is_token_whitelist_enabled,
     is_token_whitelisted, is_whitelist_enabled, is_whitelisted, load_stream,
     load_tranches, mark_nonce_used, nonce_used, read_admin,
     read_applied_migrations, read_audit_log, read_governance, read_guardian,
-    read_max_duration, read_min_duration, read_pending_fee_proposal, read_version,
+    read_max_duration, read_max_future_start_offset, read_min_duration, read_pending_fee_proposal, read_version,
     record_migration, register_federation_address, remove_delegate, remove_fee_exempt,
     remove_from_blocklist, remove_from_whitelist, remove_holdback, remove_rate_limit_exempt,
     remove_stream, remove_token_from_whitelist, remove_tranches, save_stream, save_split_stream, save_tranches,
     sender_count_key, sender_slot_key, set_active_stream_count, set_creation_fee_xlm,
     set_delegate, set_dual_stream_deposit2, set_dual_stream_token2,
-    set_dual_stream_withdrawn2, set_expiry_warning_window, set_grace_period_ledgers,
+    set_dual_stream_withdrawn2, set_expiry_warning_window, set_fees_collected, set_grace_period_ledgers,
     set_holdback, set_max_streams_per_sender, set_max_streams_per_token,
     set_new_sender_stream_cap, set_pause_expiry, set_paused, set_protocol_fee,
     set_rate_limit_max_creations, set_rate_limit_state, set_rate_limit_window,
@@ -76,48 +76,8 @@ use storage::{
     set_token_whitelist_enabled, set_treasury, set_whitelist_enabled, set_withdrawal_cooldown,
     set_xlm_token, set_dormancy_days, stream_exists, unindex_by_recipient, unindex_by_sender,
     unregister_federation_address, write_admin, write_governance, write_guardian,
-    write_max_duration, write_min_duration, write_pending_fee_proposal, write_version,
-    MAX_PAUSE_DURATION, index_global_split_stream,
-    get_token_stream_count, increment_token_stream_count, decrement_token_stream_count,
-    get_global_stream_at, get_global_stream_count, get_holdback, get_ids_by_recipient,
-    get_ids_by_sender, get_pause_expiry, get_protocol_fee, get_sender_stream_count, get_treasury,
-    get_withdrawal_cooldown, get_xlm_token, increment_active_stream_count, increment_batch_nonce,
-    index_by_recipient, index_by_sender, index_global_stream, is_fee_exempt,
-    is_paused_or_auto_unpause, is_reentrancy_locked, is_whitelist_enabled, is_whitelisted,
-    load_stream, mark_nonce_used, nonce_used, read_admin, read_applied_migrations, read_audit_log,
-    read_governance, read_guardian, read_min_duration, read_pending_fee_proposal, read_version,
-    record_migration, remove_delegate, remove_fee_exempt, remove_from_whitelist, remove_holdback,
-    remove_stream, save_stream, sender_count_key, sender_slot_key, set_active_stream_count,
-    set_creation_fee_xlm, set_delegate, set_holdback, set_max_streams_per_sender, set_pause_expiry,
-    set_paused, set_protocol_fee, set_reentrancy_lock, set_sender_limit, set_treasury,
-    set_whitelist_enabled, set_withdrawal_cooldown, set_xlm_token, stream_exists,
-    record_migration, remove_delegate, remove_fee_exempt, remove_from_whitelist, remove_stream,
-    save_stream, sender_count_key, sender_slot_key, set_active_stream_count, set_creation_fee_xlm,
-    set_delegate, set_max_streams_per_sender, set_pause_expiry, set_paused, set_protocol_fee,
-    set_reentrancy_lock, set_sender_limit, set_treasury, set_whitelist_enabled,
-    set_withdrawal_cooldown, set_xlm_token, stream_exists, unindex_by_recipient, unindex_by_sender,
-    write_admin, write_governance, write_guardian, write_min_duration, write_pending_fee_proposal,
-    write_version, MAX_PAUSE_DURATION,
-    load_tranches, save_tranches, remove_tranches,
-    get_fees_collected, get_global_stream_at, get_global_stream_count, get_ids_by_recipient,
-    get_ids_by_sender, get_pause_expiry, get_protocol_fee, get_rate_limit_max_creations,
-    get_rate_limit_state, get_rate_limit_window, get_sender_stream_count, get_slippage_params,
-    get_treasury, get_withdrawal_cooldown, get_xlm_token, increment_active_stream_count,
-    increment_batch_nonce, increment_fees_collected, index_by_recipient, index_by_sender,
-    index_global_stream, is_fee_exempt, is_paused_or_auto_unpause, is_rate_limit_exempt,
-    is_reentrancy_locked, is_token_whitelist_enabled, is_token_whitelisted, is_whitelist_enabled,
-    is_whitelisted, load_stream, mark_nonce_used, nonce_used, read_admin, read_applied_migrations,
-    read_audit_log, read_governance, read_guardian, read_max_duration, read_min_duration, read_pending_fee_proposal,
-    read_version, record_migration, remove_delegate, remove_fee_exempt, remove_from_whitelist,
-    remove_rate_limit_exempt, remove_stream, remove_token_from_whitelist, save_stream,
-    sender_count_key, sender_slot_key, set_active_stream_count, set_creation_fee_xlm,
-    set_delegate, set_fees_collected, set_max_streams_per_sender, set_pause_expiry, set_paused,
-    set_protocol_fee, set_rate_limit_max_creations, set_rate_limit_state, set_rate_limit_window,
-    set_reentrancy_lock, set_sender_limit, set_slippage_params, set_token_whitelist_enabled,
-    set_treasury, set_whitelist_enabled, set_withdrawal_cooldown, set_xlm_token, stream_exists,
-    unindex_by_recipient, unindex_by_sender, write_admin, write_governance, write_guardian,
-    write_max_duration, write_min_duration, write_pending_fee_proposal, write_version, MAX_PAUSE_DURATION,
-    read_max_future_start_offset, write_max_future_start_offset, DEFAULT_MAX_FUTURE_START_OFFSET,
+    write_max_duration, write_max_future_start_offset, write_min_duration, write_pending_fee_proposal, write_version,
+    MAX_PAUSE_DURATION, DEFAULT_MAX_FUTURE_START_OFFSET,
 };
 
 // ── Helper: checked multiply ──────────────────────────────────────────────────
@@ -725,6 +685,11 @@ impl SoroStreamContract {
             approval_timestamp: 0,
             sender_locked: false,
             withdraw_window,
+            expiry_warning_emitted: false,
+            redirect_to_stream_id: None,
+            paused_duration_seconds: 0,
+            min_claim_interval_ledgers: None,
+            last_claim_ledger: 0,
         };
 
         save_stream(&env, &stream);
@@ -732,21 +697,8 @@ impl SoroStreamContract {
         index_by_sender(&env, &sender, stream_id);
         index_by_recipient(&env, &recipient, stream_id);
         index_global_stream(&env, stream_id);
-        // Only count as active immediately if no approval is required.
-        if !requires_recipient_approval {
-            increment_active_stream_count(&env);
-            increment_token_stream_count(&env, &stream.token);
-        }
-
-        // Issue #357: store optional inheritance recipient.
-        if let Some(ref heir) = inherit_recipient {
-            storage::set_inherit_recipient(&env, stream_id, heir);
-        }
-
-        // Issue #358: add to pending index when start_time is in the future.
-        // (start_time == now for this function, so nothing to index here unless
-        //  create_stream_with_future_start is used. Pending index is populated by
-        //  callers that set start_time > now, which is not this function path.)
+        increment_active_stream_count(&env);
+        increment_token_stream_count(&env, &stream.token);
 
         // Update sender's last stream creation time (Issue #239)
         set_sender_last_creation_time(&env, &sender, now);
@@ -758,7 +710,7 @@ impl SoroStreamContract {
         // Emit supplemental config event when non-default options are set so
         // indexers can surface step/floor configuration without parsing the
         // full stream struct.
-        if withdrawal_steps.is_some() || min_withdrawal_amount.is_some() || min_claim_interval_ledgers.is_some() {
+        if withdrawal_steps.is_some() || min_withdrawal_amount.is_some() {
             events::stream_config(&env, stream_id, withdrawal_steps, min_withdrawal_amount);
         }
 
@@ -1040,6 +992,12 @@ impl SoroStreamContract {
             approval_timestamp: 0,
             sender_locked: false,
             withdraw_window,
+            expiry_warning_emitted: false,
+            redirect_to_stream_id: None,
+            is_dual_stream: false,
+            paused_duration_seconds: 0,
+            min_claim_interval_ledgers: None,
+            last_claim_ledger: 0,
         };
 
         save_stream(&env, &stream);
@@ -1225,6 +1183,12 @@ impl SoroStreamContract {
             approval_timestamp: 0,
             sender_locked: false,
             withdraw_window,
+            expiry_warning_emitted: false,
+            redirect_to_stream_id: None,
+            is_dual_stream: false,
+            paused_duration_seconds: 0,
+            min_claim_interval_ledgers: None,
+            last_claim_ledger: 0,
         };
 
         save_stream(&env, &stream);
@@ -1584,29 +1548,6 @@ impl SoroStreamContract {
         Ok(())
     }
 
-    /// Sweeps accumulated fees from the contract to a destination address (Issue #222).
-    pub fn sweep_fees(env: Env, admin: Address, token: Address, destination: Address) -> Result<(), StreamError> {
-        check_admin(&env);
-        admin.require_auth();
-
-        let token_client = token::Client::new(&env, &token);
-        let contract_balance = token_client.balance(&env.current_contract_address());
-        
-        if contract_balance <= 0 {
-            return Ok(());
-        }
-
-        token_client.transfer(
-            &env.current_contract_address(),
-            &destination,
-            &contract_balance,
-        );
-
-        events::fee_swept(&env, &token, contract_balance, &destination);
-        Ok(())
-    }
-
-    /// Updates slippage protection parameters for a stream (Issue #218).
     pub fn set_slippage_params(
         env: Env,
         sender: Address,
@@ -1644,9 +1585,9 @@ impl SoroStreamContract {
             return Err(StreamError::NotSender);
         }
 
-        stream.metadata_uri = new_uri.clone();
+        stream.metadata_uri = metadata_uri.clone();
         save_stream(&env, &stream);
-        events::metadata_uri_updated(&env, stream_id, &new_uri);
+        events::metadata_uri_updated(&env, stream_id, &metadata_uri);
 
         Ok(())
     }
@@ -1782,62 +1723,6 @@ impl SoroStreamContract {
         set_creation_fee_xlm(&env, fee);
         set_xlm_token(&env, &xlm_token);
         Ok(())
-    }
-
-        token::Client::new(&env, &token).transfer(
-            &sender,
-            &env.current_contract_address(),
-            &amount,
-        );
-
-        let stream = Stream {
-            id: stream_id,
-            sender: sender.clone(),
-            recipient: recipient.clone(),
-            token,
-            deposit: streaming_amount,
-            flow_rate,
-            start_time,
-            cliff_time,
-            lock_until,
-            end_time,
-            last_withdraw_time: start_time,
-            status: StreamStatus::Active,
-            auto_renew,
-            allow_recipient_termination,
-            last_pause_time: 0,
-            total_withdrawn: 0,
-            metadata: Bytes::new(&env),
-            locked: false,
-            metadata_uri: None,
-            milestones: Vec::new(&env),
-            holdback_amount,
-            holdback_claimed: false,
-            milestones: soroban_sdk::Vec::new(&env),
-            is_step_vesting: false,
-            tranches_claimed: 0,
-            oracle: None,
-            max_price_deviation_bps: 0,
-            creation_price: 0,
-            curve: VestingCurve::Linear,
-            withdrawal_steps: None,
-            current_step: 0,
-            min_withdrawal_amount: None,
-            paused_duration_seconds: 0,
-            min_claim_interval_ledgers: None,
-            last_claim_ledger: 0,
-        };
-
-        save_stream(&env, &stream);
-        index_by_sender(&env, &sender, stream_id);
-        index_by_recipient(&env, &recipient, stream_id);
-        index_global_stream(&env, stream_id);
-        increment_active_stream_count(&env);
-        set_sender_last_creation_time(&env, &sender, now);
-
-        events::stream_created(&env, stream_id, &sender, &recipient, amount, flow_rate, end_time, false);
-
-        Ok(stream_id)
     }
 
     /// Allows the recipient to withdraw all tokens earned since last withdrawal.
@@ -2116,6 +2001,8 @@ impl SoroStreamContract {
             if !is_final_claim && claimable < floor {
                 return Err(StreamError::AmountBelowMinimum);
             }
+        }
+
         // ── Issue #241: Dust guard ────────────────────────────────────────────
         // If the claimable amount is at or below the dust threshold (1 stroop),
         // treat it as rounding dust and return Ok without performing any transfer.
@@ -2904,6 +2791,13 @@ impl SoroStreamContract {
             requires_recipient_approval: false,
             approval_timestamp: 0,
             sender_locked: false,
+            withdraw_window: None,
+            expiry_warning_emitted: false,
+            redirect_to_stream_id: None,
+            is_dual_stream: false,
+            paused_duration_seconds: 0,
+            min_claim_interval_ledgers: None,
+            last_claim_ledger: 0,
         };
 
         save_stream(&env, &new_stream);
@@ -3121,6 +3015,8 @@ impl SoroStreamContract {
 
         events::holdback_clawed_back(&env, stream_id, escrow, &stream.sender);
         Ok(())
+    }
+
     /// Returns the current delegate address for a stream, if one has been set.
     pub fn get_delegate(env: Env, stream_id: u64) -> Option<Address> {
         storage::get_delegate(&env, stream_id)
@@ -3300,6 +3196,7 @@ impl SoroStreamContract {
     }
 
     /// Returns true if `address` is either the sender or recipient of the given stream.
+    pub fn is_participant(env: Env, stream_id: u64, address: Address) -> Result<bool, StreamError> {
         let stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
         Ok(stream.sender == address || stream.recipient == address)
     }
@@ -3575,6 +3472,13 @@ impl SoroStreamContract {
                 requires_recipient_approval: false,
                 approval_timestamp: 0,
                 sender_locked: false,
+                withdraw_window: None,
+                expiry_warning_emitted: false,
+                redirect_to_stream_id: None,
+                is_dual_stream: false,
+                paused_duration_seconds: 0,
+                min_claim_interval_ledgers: None,
+                last_claim_ledger: 0,
             };
 
             save_stream(&env, &stream);
@@ -3590,6 +3494,7 @@ impl SoroStreamContract {
         for i in 0..n {
             let recipient = recipients.get_unchecked(i);
             let amount = amounts.get_unchecked(i);
+            let token = tokens.get_unchecked(i);
             let flow_rate = amount / duration_seconds as i128;
             let stream_id = batch_ids.get_unchecked(i);
 
@@ -3804,6 +3709,12 @@ impl SoroStreamContract {
                 requires_recipient_approval: false,
                 approval_timestamp: 0,
                 sender_locked: false,
+                withdraw_window: None,
+                expiry_warning_emitted: false,
+                redirect_to_stream_id: None,
+                paused_duration_seconds: 0,
+                min_claim_interval_ledgers: None,
+                last_claim_ledger: 0,
             };
 
             save_stream(&env, &stream);
@@ -4177,175 +4088,6 @@ impl SoroStreamContract {
         load_stream(&env, stream_id).and_then(|s| s.metadata_uri)
     }
 
-    /// Updates the metadata URI for a stream (sender-only).
-    pub fn update_metadata_uri(
-        env: Env,
-        stream_id: u64,
-        sender: Address,
-        new_uri: Option<String>,
-    ) -> Result<(), StreamError> {
-        sender.require_auth();
-
-        // Validate the URI format and length
-        validate_metadata_uri(&new_uri)?;
-
-        let mut stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
-        if stream.sender != sender {
-            return Err(StreamError::NotSender);
-        }
-
-        stream.metadata_uri = new_uri.clone();
-        save_stream(&env, &stream);
-
-        events::metadata_uri_updated(&env, stream_id, &new_uri);
-
-        Ok(())
-    }
-
-    /// Sweeps expired, fully-withdrawn streams from storage and refunds rent incentive.
-    pub fn sweep_expired(env: Env, stream_ids: Vec<u64>) -> Result<(), StreamError> {
-        let now = env.ledger().timestamp();
-
-        for stream_id in stream_ids.iter() {
-            let stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
-
-            // Check if stream is expired and fully withdrawn (or cancelled)
-            let is_expired = now >= stream.end_time;
-            let is_fully_withdrawn = stream.total_withdrawn >= stream.deposit || stream.status == StreamStatus::Cancelled;
-
-            if !is_expired || !is_fully_withdrawn {
-                return Err(StreamError::StreamNotComplete);
-            }
-
-            // Delete storage entries
-            remove_stream(&env, stream_id);
-            unindex_by_sender(&env, &stream.sender, stream_id);
-            unindex_by_recipient(&env, &stream.recipient, stream_id);
-
-            // Emit event with caller info (caller will be the one invoking this function)
-            // We emit with a placeholder since we don't have the caller in this context
-            // The event will just show the stream_id was swept
-            events::stream_swept(&env, stream_id, &stream.sender);
-        }
-
-        Ok(())
-    }
-
-    /// Releases a milestone, making its funds claimable by the recipient.
-    pub fn release_milestone(
-        env: Env,
-        stream_id: u64,
-        milestone_index: u32,
-        sender: Address,
-    ) -> Result<(), StreamError> {
-        sender.require_auth();
-
-        let mut stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
-        if stream.sender != sender {
-            return Err(StreamError::NotSender);
-        }
-
-        if milestone_index >= stream.milestones.len() {
-            return Err(StreamError::InvalidDuration);
-        }
-
-        // Get mutable reference to the milestone and change its status
-        let mut milestone = stream.milestones.get(milestone_index).unwrap();
-        milestone.status = crate::types::MilestoneStatus::Released;
-        stream.milestones.set(milestone_index, milestone);
-
-        save_stream(&env, &stream);
-        events::milestone_released(&env, stream_id, milestone_index);
-
-        Ok(())
-    }
-
-    /// Extends the Soroban persistent storage TTL for a stream and its indices.
-    ///
-    /// Callable by anyone — no auth required. Bumps the TTL to cover the remaining
-    /// stream duration plus a 24-hour safety buffer (~17280 ledgers). No-op when
-    /// the current TTL is already sufficient (extend_ttl is a no-op if new TTL <=
-    /// current TTL internally).
-    ///
-    /// Emits `TtlBumped { stream_id, new_expiry_ledger }`.
-    pub fn bump_stream_ttl(env: Env, stream_id: u64) -> Result<(), StreamError> {
-        let stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
-
-        let stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
-        if stream.sender != caller && stream.recipient != caller {
-            return Err(StreamError::NotAuthorized);
-        }
-        if stream.status != StreamStatus::Active {
-        if stream.status != StreamStatus::Active && stream.status != StreamStatus::Paused {
-            return Err(StreamError::StreamNotActive);
-        }
-
-        let now = env.ledger().timestamp();
-        let remaining = stream.end_time.saturating_sub(now);
-
-        // ~5 s per ledger on mainnet; add 17280 ledgers (~24 h) safety buffer.
-        const SAFETY_BUFFER_LEDGERS: u32 = 17_280;
-        let ledgers_for_remaining = (remaining / 5) as u32;
-        let ledgers_needed = ledgers_for_remaining.saturating_add(SAFETY_BUFFER_LEDGERS);
-
-        // extend_ttl only extends if ledgers_needed > current TTL.
-        env.storage()
-            .persistent()
-            .extend_ttl(&stream_id, ledgers_needed, ledgers_needed);
-
-        // Bump the sender index slot that references this stream.
-        let scnt: u32 = env
-            .storage()
-            .persistent()
-            .get(&storage::sender_count_key(&env, &stream.sender))
-            .unwrap_or(0u32);
-        for i in 0..scnt {
-            let slot = storage::sender_slot_key(&env, &stream.sender, i);
-            if let Some(id) = env.storage().persistent().get::<_, u64>(&slot) {
-                if id == stream_id {
-                    env.storage()
-                        .persistent()
-                        .extend_ttl(&slot, ledgers_needed, ledgers_needed);
-                    break;
-                }
-            }
-        }
-
-        // Bump the recipient index slot that references this stream.
-        let rcnt: u32 = env
-            .storage()
-            .persistent()
-            .get(&storage::recipient_count_key(&env, &stream.recipient))
-            .unwrap_or(0u32);
-        for i in 0..rcnt {
-            let slot = storage::recipient_slot_key(&env, &stream.recipient, i);
-            if let Some(id) = env.storage().persistent().get::<_, u64>(&slot) {
-                if id == stream_id {
-                    env.storage()
-                        .persistent()
-                        .extend_ttl(&slot, ledgers_needed, ledgers_needed);
-                    break;
-                }
-            }
-        }
-
-        let new_expiry_ledger = env.ledger().sequence().saturating_add(ledgers_needed);
-        events::ttl_bumped(&env, stream_id, new_expiry_ledger);
-
-        Ok(())
-    }
-
-    /// Sets the flat XLM creation fee (in stroops) and the XLM SAC token address.
-    pub fn set_creation_fee(env: Env, fee: i128, xlm_token: Address) -> Result<(), StreamError> {
-        check_admin(&env);
-        if fee < 0 {
-            return Err(StreamError::ZeroAmount);
-        }
-        set_creation_fee_xlm(&env, fee);
-        set_xlm_token(&env, &xlm_token);
-        Ok(())
-    }
-
     /// Returns the current XLM creation fee in stroops (0 = disabled).
     pub fn get_creation_fee(env: Env) -> i128 {
         get_creation_fee_xlm(&env)
@@ -4491,6 +4233,207 @@ impl SoroStreamContract {
             status,
         })
     }
+
+    pub fn add_to_whitelist(env: Env, admin: Address, recipient: Address) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        add_to_whitelist(&env, &recipient);
+        Ok(())
+    }
+
+    pub fn remove_from_whitelist(env: Env, admin: Address, recipient: Address) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        remove_from_whitelist(&env, &recipient);
+        Ok(())
+    }
+
+    pub fn update_metadata(env: Env, sender: Address, stream_id: u64, metadata: Bytes) -> Result<(), StreamError> {
+        sender.require_auth();
+        let mut stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
+        if stream.sender != sender {
+            return Err(StreamError::NotSender);
+        }
+        stream.metadata = metadata;
+        save_stream(&env, &stream);
+        Ok(())
+    }
+
+    pub fn cancel_auto_renew(env: Env, sender: Address, stream_id: u64) -> Result<(), StreamError> {
+        sender.require_auth();
+        let mut stream = load_stream(&env, stream_id).ok_or(StreamError::StreamNotFound)?;
+        if stream.sender != sender {
+            return Err(StreamError::NotSender);
+        }
+        stream.auto_renew = false;
+        save_stream(&env, &stream);
+        Ok(())
+    }
+
+    pub fn get_active_stream_count_by_sender(env: Env, sender: Address) -> u32 {
+        get_active_stream_count_by_sender(&env, &sender)
+    }
+
+    pub fn get_active_stream_count(env: Env) -> u32 {
+        get_active_stream_count(&env)
+    }
+
+    pub fn set_rate_limit_window(env: Env, admin: Address, window_seconds: u64) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        set_rate_limit_window(&env, window_seconds);
+        Ok(())
+    }
+
+    pub fn set_rate_limit_max(env: Env, admin: Address, max_creations: u32) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        set_rate_limit_max_creations(&env, max_creations);
+        Ok(())
+    }
+
+    pub fn add_rate_limit_exempt(env: Env, admin: Address, address: Address) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        add_rate_limit_exempt(&env, &address);
+        Ok(())
+    }
+
+    pub fn remove_rate_limit_exempt(env: Env, admin: Address, address: Address) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        remove_rate_limit_exempt(&env, &address);
+        Ok(())
+    }
+
+    pub fn remaining_quota(env: Env, address: Address) -> u32 {
+        let max = get_rate_limit_max_creations(&env);
+        if max == 0 {
+            return u32::MAX;
+        }
+        let (_, used) = get_rate_limit_state(&env, &address);
+        max.saturating_sub(used)
+    }
+
+    pub fn set_token_whitelist_enabled(env: Env, admin: Address, enabled: bool) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        set_token_whitelist_enabled(&env, enabled);
+        Ok(())
+    }
+
+    pub fn add_token_to_whitelist(env: Env, admin: Address, token: Address) -> Result<(), StreamError> {
+        check_admin(&env);
+        admin.require_auth();
+        add_token_to_whitelist(&env, &token);
+        Ok(())
+    }
+
+    pub fn create_stream_scheduled(
+        env: Env,
+        sender: Address,
+        recipient: Address,
+        token: Address,
+        amount: i128,
+        duration_seconds: u64,
+        start_time: u64,
+        cliff_seconds: u64,
+        nonce: u64,
+        auto_renew: bool,
+        lock_until: u64,
+        allow_recipient_termination: bool,
+        holdback_amount: i128,
+    ) -> Result<u64, StreamError> {
+        sender.require_auth();
+
+        if is_paused_or_auto_unpause(&env) {
+            return Err(StreamError::ContractPaused);
+        }
+
+        if amount <= 0 {
+            return Err(StreamError::ZeroAmount);
+        }
+
+        let now = env.ledger().timestamp();
+        if start_time <= now {
+            return Err(StreamError::InvalidStartTime);
+        }
+
+        let end_time = start_time.checked_add(duration_seconds).ok_or(StreamError::Overflow)?;
+        let cliff_time = start_time.checked_add(cliff_seconds).ok_or(StreamError::Overflow)?;
+
+        if end_time <= start_time {
+            return Err(StreamError::InvalidDuration);
+        }
+
+        let stream_id = derive_stream_id(&env, &sender, &recipient, now, nonce);
+        mark_nonce_used(&env, &sender, nonce);
+
+        token::Client::new(&env, &token).transfer(
+            &sender,
+            &env.current_contract_address(),
+            &amount,
+        );
+
+        let flow_rate = amount / duration_seconds as i128;
+
+        let stream = Stream {
+            id: stream_id,
+            sender: sender.clone(),
+            recipient: recipient.clone(),
+            token: token.clone(),
+            deposit: amount,
+            flow_rate,
+            start_time,
+            cliff_time,
+            lock_until,
+            end_time,
+            last_withdraw_time: start_time,
+            status: StreamStatus::Active,
+            auto_renew,
+            allow_recipient_termination,
+            last_pause_time: 0,
+            total_withdrawn: 0,
+            metadata: Bytes::new(&env),
+            locked: false,
+            metadata_uri: None,
+            milestones: soroban_sdk::Vec::new(&env),
+            holdback_amount,
+            holdback_claimed: false,
+            is_step_vesting: false,
+            tranches_claimed: 0,
+            oracle: None,
+            max_price_deviation_bps: 0,
+            creation_price: 0,
+            curve: VestingCurve::Linear,
+            withdrawal_steps: None,
+            current_step: 0,
+            min_withdrawal_amount: None,
+            non_transferable: false,
+            requires_recipient_approval: false,
+            approval_timestamp: 0,
+            sender_locked: false,
+            withdraw_window: None,
+            expiry_warning_emitted: false,
+            redirect_to_stream_id: None,
+            is_dual_stream: false,
+            paused_duration_seconds: 0,
+            min_claim_interval_ledgers: None,
+            last_claim_ledger: 0,
+        };
+
+        save_stream(&env, &stream);
+        index_by_sender(&env, &sender, stream_id);
+        index_by_recipient(&env, &recipient, stream_id);
+        index_global_stream(&env, stream_id);
+        increment_active_stream_count(&env);
+        increment_token_stream_count(&env, &token);
+        set_sender_last_creation_time(&env, &sender, now);
+
+        events::stream_created(&env, stream_id, &sender, &recipient, amount, flow_rate, end_time, false);
+
+        Ok(stream_id)
+    }
 }
 
 impl SoroStreamInterface for SoroStreamContract {
@@ -4549,6 +4492,9 @@ impl SoroStreamInterface for SoroStreamContract {
         holdback_amount: i128,
         withdrawal_steps: Option<u32>,
         min_withdrawal_amount: Option<i128>,
+        non_transferable: bool,
+        requires_recipient_approval: bool,
+        withdraw_window: Option<(u32, u32)>,
     ) -> Result<u64, StreamError> {
         Self::create_stream(
             env,
@@ -4562,12 +4508,12 @@ impl SoroStreamInterface for SoroStreamContract {
             auto_renew,
             lock_until,
             allow_recipient_termination,
-            0i128, // holdback_amount defaults to 0 in trait delegation
-            None,  // withdrawal_steps
-            None,  // min_withdrawal_amount
-            false, // non_transferable
-            false, // requires_recipient_approval
-            None,  // inherit_recipient
+            holdback_amount,
+            withdrawal_steps,
+            min_withdrawal_amount,
+            non_transferable,
+            requires_recipient_approval,
+            withdraw_window,
         )
     }
 
@@ -4919,5 +4865,185 @@ impl SoroStreamInterface for SoroStreamContract {
 
     fn sweep_dormant_streams(env: Env, admin: Address, stream_ids: Vec<u64>) -> Result<(), StreamError> {
         Self::sweep_dormant_streams(env, admin, stream_ids)
+    }
+
+    fn create_stream_with_federation(env: Env, sender: Address, federation_name: String, token: Address, amount: i128, duration_seconds: u64, cliff_seconds: u64, nonce: u64, auto_renew: bool, lock_until: u64, allow_recipient_termination: bool) -> Result<u64, StreamError> {
+        Self::create_stream_with_federation(env, sender, federation_name, token, amount, duration_seconds, cliff_seconds, nonce, auto_renew, lock_until, allow_recipient_termination)
+    }
+
+    fn create_stream_with_schedule(env: Env, sender: Address, recipient: Address, token: Address, deposit: i128, tranches: Vec<VestingTranche>, nonce: u64, lock_until: u64, allow_recipient_termination: bool, oracle: Option<Address>, max_price_deviation_bps: u32, withdraw_window: Option<(u32, u32)>) -> Result<u64, StreamError> {
+        Self::create_stream_with_schedule(env, sender, recipient, token, deposit, tranches, nonce, lock_until, allow_recipient_termination, oracle, max_price_deviation_bps, withdraw_window)
+    }
+
+    fn create_stream_with_curve(env: Env, sender: Address, recipient: Address, token: Address, amount: i128, duration_seconds: u64, cliff_seconds: u64, nonce: u64, auto_renew: bool, lock_until: u64, allow_recipient_termination: bool, curve: VestingCurve, withdraw_window: Option<(u32, u32)>) -> Result<u64, StreamError> {
+        Self::create_stream_with_curve(env, sender, recipient, token, amount, duration_seconds, cliff_seconds, nonce, auto_renew, lock_until, allow_recipient_termination, curve, withdraw_window)
+    }
+
+    fn register_federation(env: Env, admin: Address, federation_name: String, stellar_address: Address) -> Result<(), StreamError> {
+        Self::register_federation(env, admin, federation_name, stellar_address)
+    }
+
+    fn unregister_federation(env: Env, admin: Address, federation_name: String) -> Result<(), StreamError> {
+        Self::unregister_federation(env, admin, federation_name)
+    }
+
+    fn resolve_federation(env: Env, federation_name: String) -> Result<Address, StreamError> {
+        Self::resolve_federation(env, federation_name)
+    }
+
+    fn release_holdback(env: Env, stream_id: u64, caller: Address) -> Result<(), StreamError> {
+        Self::release_holdback(env, stream_id, caller)
+    }
+
+    fn claw_back_holdback(env: Env, stream_id: u64, caller: Address) -> Result<(), StreamError> {
+        Self::claw_back_holdback(env, stream_id, caller)
+    }
+
+    fn simulate_claimable(env: Env, stream_id: u64, query_time: u64) -> Result<i128, StreamError> {
+        Self::simulate_claimable(env, stream_id, query_time)
+    }
+
+    fn get_active_stream_count(env: Env) -> u32 {
+        Self::get_active_stream_count(env)
+    }
+
+    fn max_duration(env: Env) -> u64 {
+        Self::max_duration(env)
+    }
+
+    fn set_max_duration(env: Env, admin: Address, seconds: u64) {
+        Self::set_max_duration(env, admin, seconds)
+    }
+
+    fn max_future_start_offset(env: Env) -> u64 {
+        Self::max_future_start_offset(env)
+    }
+
+    fn set_max_future_start_offset(env: Env, admin: Address, offset_seconds: u64) {
+        Self::set_max_future_start_offset(env, admin, offset_seconds)
+    }
+
+    fn get_fees_collected(env: Env, token: Address) -> i128 {
+        Self::get_fees_collected(env, token)
+    }
+
+    fn sweep_fees(env: Env, token: Address, destination: Address) -> Result<(), StreamError> {
+        Self::sweep_fees(env, token, destination)
+    }
+
+    fn sweep_expired(env: Env, stream_ids: Vec<u64>) -> Result<(), StreamError> {
+        Self::sweep_expired(env, stream_ids)
+    }
+
+    fn set_token_fee_tier(env: Env, admin: Address, token: Address, fee_bps: u32) -> Result<(), StreamError> {
+        Self::set_token_fee_tier(env, admin, token, fee_bps)
+    }
+
+    fn remove_token_fee_tier(env: Env, admin: Address, token: Address) -> Result<(), StreamError> {
+        Self::remove_token_fee_tier(env, admin, token)
+    }
+
+    fn get_token_fee_tier(env: Env, token: Address) -> u32 {
+        Self::get_token_fee_tier(env, token)
+    }
+
+    fn get_metadata_uri(env: Env, stream_id: u64) -> Option<String> {
+        Self::get_metadata_uri(env, stream_id)
+    }
+
+    fn update_metadata_uri(env: Env, stream_id: u64, sender: Address, new_uri: Option<String>) -> Result<(), StreamError> {
+        Self::update_metadata_uri(env, sender, stream_id, new_uri)
+    }
+
+    fn release_milestone(env: Env, stream_id: u64, milestone_index: u32, sender: Address) -> Result<(), StreamError> {
+        Self::release_milestone(env, stream_id, milestone_index, sender)
+    }
+
+    fn set_slippage_params(env: Env, sender: Address, stream_id: u64, reference_price: i128, max_slippage_bps: u32) -> Result<(), StreamError> {
+        Self::set_slippage_params(env, sender, stream_id, reference_price, max_slippage_bps)
+    }
+
+    fn set_expiry_warning_window(env: Env, window_ledgers: u32) -> Result<(), StreamError> {
+        Self::set_expiry_warning_window(env, window_ledgers)
+    }
+
+    fn get_expiry_warning_window(env: Env) -> u32 {
+        Self::get_expiry_warning_window(env)
+    }
+
+    fn set_new_sender_stream_cap(env: Env, cap: u32) -> Result<(), StreamError> {
+        Self::set_new_sender_stream_cap(env, cap)
+    }
+
+    fn get_new_sender_stream_cap(env: Env) -> u32 {
+        Self::get_new_sender_stream_cap(env)
+    }
+
+    fn set_sender_promotion_threshold(env: Env, threshold: u32) -> Result<(), StreamError> {
+        Self::set_sender_promotion_threshold(env, threshold)
+    }
+
+    fn get_sender_promotion_threshold(env: Env) -> u32 {
+        Self::get_sender_promotion_threshold(env)
+    }
+
+    fn get_sender_lifetime_count(env: Env, sender: Address) -> u32 {
+        Self::get_sender_lifetime_count(env, sender)
+    }
+
+    fn is_sender_promoted(env: Env, sender: Address) -> bool {
+        Self::is_sender_promoted(env, sender)
+    }
+
+    fn set_redirect(env: Env, stream_id: u64, target_stream_id: u64, recipient: Address) -> Result<(), StreamError> {
+        Self::set_redirect(env, stream_id, target_stream_id, recipient)
+    }
+
+    fn clear_redirect(env: Env, stream_id: u64, recipient: Address) -> Result<(), StreamError> {
+        Self::clear_redirect(env, stream_id, recipient)
+    }
+
+    fn get_redirect(env: Env, stream_id: u64) -> Option<u64> {
+        Self::get_redirect(env, stream_id)
+    }
+
+    fn remove_token_from_whitelist(env: Env, admin: Address, token: Address) -> Result<(), StreamError> {
+        Self::remove_token_from_whitelist(env, admin, token)
+    }
+
+    fn create_stream_scheduled(env: Env, sender: Address, recipient: Address, token: Address, amount: i128, duration_seconds: u64, start_time: u64, cliff_seconds: u64, nonce: u64, auto_renew: bool, lock_until: u64, allow_recipient_termination: bool, holdback_amount: i128) -> Result<u64, StreamError> {
+        Self::create_stream_scheduled(env, sender, recipient, token, amount, duration_seconds, start_time, cliff_seconds, nonce, auto_renew, lock_until, allow_recipient_termination, holdback_amount)
+    }
+
+    fn get_active_stream_count_by_sender(env: Env, sender: Address) -> u32 {
+        Self::get_active_stream_count_by_sender(env, sender)
+    }
+
+    fn set_rate_limit_window(env: Env, admin: Address, window_seconds: u64) -> Result<(), StreamError> {
+        Self::set_rate_limit_window(env, admin, window_seconds)
+    }
+
+    fn set_rate_limit_max(env: Env, admin: Address, max_creations: u32) -> Result<(), StreamError> {
+        Self::set_rate_limit_max(env, admin, max_creations)
+    }
+
+    fn add_rate_limit_exempt(env: Env, admin: Address, address: Address) -> Result<(), StreamError> {
+        Self::add_rate_limit_exempt(env, admin, address)
+    }
+
+    fn remove_rate_limit_exempt(env: Env, admin: Address, address: Address) -> Result<(), StreamError> {
+        Self::remove_rate_limit_exempt(env, admin, address)
+    }
+
+    fn remaining_quota(env: Env, address: Address) -> u32 {
+        Self::remaining_quota(env, address)
+    }
+
+    fn set_token_whitelist_enabled(env: Env, admin: Address, enabled: bool) -> Result<(), StreamError> {
+        Self::set_token_whitelist_enabled(env, admin, enabled)
+    }
+
+    fn add_token_to_whitelist(env: Env, admin: Address, token: Address) -> Result<(), StreamError> {
+        Self::add_token_to_whitelist(env, admin, token)
     }
 }
